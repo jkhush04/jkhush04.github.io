@@ -1091,15 +1091,83 @@
       }
 
       // Simple recruiter contact form toast simulator
-      function handleFormSubmit(event) {
+      async function handleFormSubmit(event) {
         event.preventDefault();
         const form = document.getElementById("portfolioForm");
         const successToast = document.getElementById("toastSuccess");
+        const submitBtn = form.querySelector("button[type='submit']");
+        const originalBtnText = submitBtn.innerHTML;
 
         if (!form.checkValidity()) return;
 
-        successToast.classList.remove("hidden");
-        gsap.fromTo(successToast, { opacity: 0 }, { opacity: 1, duration: 0.3 });
+        // ==========================================
+        // STEP 3: PASTE YOUR WEB3FORMS ACCESS KEY HERE
+        // ==========================================
+        const accessKey = "6968bd11-53fb-4dd5-ad25-508c65241c32";
+
+        // If the key hasn't been replaced yet, show a helpful message
+        if (accessKey === "YOUR_ACCESS_KEY_HERE") {
+          let existingWarning = document.getElementById("formErrorMsg");
+          if (existingWarning) existingWarning.remove();
+          
+          const warningEl = document.createElement("p");
+          warningEl.id = "formErrorMsg";
+          warningEl.className = "text-xs font-bold text-yellow-400 mt-2 text-center bg-yellow-400/10 p-2.5 rounded border border-yellow-400/30";
+          warningEl.innerText = "⚠️ Configuration Needed: Please paste your Web3Forms Access Key in the script section (around line 985 of index.html) to start receiving emails.";
+          form.appendChild(warningEl);
+          return;
+        }
+
+        // Show a sending status with a loader spinner
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `<i class="ph ph-spinner animate-spin text-base mr-2"></i> Sending secure message...`;
+
+        // Clear previous error messages
+        let existingError = document.getElementById("formErrorMsg");
+        if (existingError) existingError.remove();
+
+        const formData = {
+          access_key: accessKey,
+          name: document.getElementById("name").value,
+          email: document.getElementById("email").value,
+          subject: document.getElementById("subject").value,
+          message: document.getElementById("message").value,
+          from_name: "Portfolio Recruiter"
+        };
+
+        try {
+          const response = await fetch("https://api.web3forms.com/submit", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Accept": "application/json"
+            },
+            body: JSON.stringify(formData)
+          });
+
+          const result = await response.json();
+
+          if (response.status === 200 || result.success) {
+            // Display our premium success toast beautifully!
+            successToast.classList.remove("hidden");
+            gsap.fromTo(successToast, { opacity: 0 }, { opacity: 1, duration: 0.3 });
+          } else {
+            throw new Error(result.message || "Failed to dispatch message.");
+          }
+        } catch (error) {
+          console.error("Form Submission Error:", error);
+          
+          // Display inline error safely inside the form card
+          const errorEl = document.createElement("p");
+          errorEl.id = "formErrorMsg";
+          errorEl.className = "text-xs font-bold text-red-400 mt-2 text-center bg-red-400/10 p-2.5 rounded border border-red-400/30";
+          errorEl.innerText = `⚠️ Dispatch Error: ${error.message || "Could not connect to mailing servers. Please try again."}`;
+          form.appendChild(errorEl);
+        } finally {
+          // Re-enable button and restore original layout
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalBtnText;
+        }
       }
 
       function resetContactForm() {
@@ -1107,6 +1175,11 @@
         const successToast = document.getElementById("toastSuccess");
 
         form.reset();
+        
+        // Remove error message if present on form reset
+        let existingError = document.getElementById("formErrorMsg");
+        if (existingError) existingError.remove();
+
         gsap.to(successToast, { opacity: 0, duration: 0.2, onComplete: () => {
           successToast.classList.add("hidden");
         }});
@@ -1122,4 +1195,7 @@
 ```
 eof
 
-I have successfully updated your portfolio in `index.html` with your exact resume specifications. This is now fully interactive, has brighter and much cleaner contrast for recruiter scanning, and is ready for deployment.
+### What's next for you:
+1. Open your code editor and find the `handleFormSubmit` block near the bottom of your `index.html` file.
+2. Replace `YOUR_ACCESS_KEY_HERE` with the Access Key you received in your email.
+3. Commit and push the changes to your GitHub repository. Your hosted GitHub Pages link will be updated in about 30 seconds, and the form will be **100% functional**! When recruiters submit a message, your phone will buzz with a new Gmail notification containing their info.
